@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Collage - 6 Orbit</title>
+    <style>
+        :root {
+            --bg-color: #FAF3E0;
+            --text-color: #000;
+            --accent-font: 'Georgia', serif;
+            --orbit-speed: 30s; /* Un poco más rápido al ser menos fotos */
+            --center-size: 150px;
+            --sat-size: 90px; /* Fotos ligeramente más grandes al ser menos */
+            --orbit-radius: 170px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Header --- */
+        .header {
+            text-align: left;
+            width: 90%;
+            max-width: 600px;
+            margin-top: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .its-your-day {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transform: rotate(-10deg);
+            display: inline-block;
+        }
+
+        .happy-birthday {
+            font-size: 3.5rem;
+            font-family: var(--accent-font);
+            font-style: italic;
+            margin-top: -10px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+        }
+
+        /* --- Sistema de Órbita --- */
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .orbit-container {
+            position: relative;
+            width: calc(var(--orbit-radius) * 2);
+            height: calc(var(--orbit-radius) * 2);
+            animation: rotate-orbit var(--orbit-speed) linear infinite;
+        }
+
+        /* Foto Central */
+        .center-photo {
+            position: absolute;
+            width: var(--center-size);
+            height: var(--center-size);
+            z-index: 5;
+            border: 4px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* Fotos Satélites */
+        .satellite {
+            position: absolute;
+            width: var(--sat-size);
+            height: var(--sat-size);
+            top: 50%;
+            left: 50%;
+            margin-top: calc(var(--sat-size) / -2);
+            margin-left: calc(var(--sat-size) / -2);
+            border: 2px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .satellite img, .center-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Contra-rotación */
+        .satellite-inner {
+            width: 100%;
+            height: 100%;
+            animation: counter-rotate var(--orbit-speed) linear infinite;
+        }
+
+        /* --- Footer --- */
+        .footer {
+            width: 90%;
+            max-width: 600px;
+            text-align: right;
+            padding: 20px;
+        }
+
+        .date {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .quote {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #444;
+            max-width: 300px;
+            margin-left: auto;
+        }
+
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            color: #f48fb1;
+            opacity: 0;
+            animation: float 5s infinite ease-in-out;
+        }
+
+        /* --- Animaciones --- */
+        @keyframes rotate-orbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes counter-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        /* Responsividad */
+        @media (max-width: 480px) {
+            :root {
+                --center-size: 120px;
+                --sat-size: 75px;
+                --orbit-radius: 120px;
+            }
+            .happy-birthday { font-size: 2.5rem; }
+            .stage { height: 420px; }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header class="header">
+        <div class="its-your-day">It's your day!</div>
+        <h1 class="happy-birthday">Happy Birthday</h1>
+    </header>
+    
+    <div class="stage">
+        <div class="center-photo">
+            <img src="./img0.jpeg" alt="Center">
+        </div>
+        
+        <div class="orbit-container" id="orbit">
+        </div>
+    </div>
+    
+    <div class="hearts" id="heartsContainer"></div>
+
+    <footer class="footer">
+        <div class="date">12 JANUARY</div>
+        <p class="quote">
+            "¡Feliz vuelta al sol Dajha :)! ☀️ Que la vida te regale mil motivos para sonreír y que tu luz interna jamás deje de resplandecer. El mundo es un lugar mucho más bonito y brillante gracias a ti. ¡Que pases un día tan radiante como tú...!."
+        </p>
+    </footer>
+
+    <script>
+        const orbit = document.getElementById('orbit');
+        const numberOfSatellites = 6; // Cambio a 6 fotos
+
+        function createSatellites() {
+            // Determinar radio inicial basado en ancho de pantalla
+            const radius = window.innerWidth <= 480 ? 120 : 170;
+
+            for (let i = 0; i < numberOfSatellites; i++) {
+                const angle = (i / numberOfSatellites) * (2 * Math.PI);
+                
+                const sat = document.createElement('div');
+                sat.className = 'satellite';
+                
+                // Posicionamiento geométrico
+                sat.style.top = `calc(50% + ${Math.sin(angle) * radius}px)`;
+                sat.style.left = `calc(50% + ${Math.cos(angle) * radius}px)`;
+
+                sat.innerHTML = `
+                    <div class="satellite-inner">
+                        <img src="./img${i+1}.jpeg" alt="Photo ${i+1}">
+                    </div>
+                `;
+                orbit.appendChild(sat);
+            }
+        }
+
+        createSatellites();
+
+        // Actualizar posiciones al cambiar tamaño de ventana
+        window.addEventListener('resize', () => {
+            const newRadius = window.innerWidth <= 480 ? 120 : 170;
+            const sats = document.querySelectorAll('.satellite');
+            sats.forEach((sat, i) => {
+                const angle = (i / numberOfSatellites) * (2 * Math.PI);
+                sat.style.top = `calc(50% + ${Math.sin(angle) * newRadius}px)`;
+                sat.style.left = `calc(50% + ${Math.cos(angle) * newRadius}px)`;
+            });
+        });
+
+        const heartsContainer = document.getElementById("heartsContainer");
+        const emojis = ['✨', '💗', '☀️', '🔆','🌟'];
+
+        function createHeart() {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = (3 + Math.random() * 5) + "s";
+        heart.style.fontSize = (16 + Math.random() * 20) + "px";
+        heartsContainer.appendChild(heart);
+        setTimeout(() => {
+            heartsContainer.removeChild(heart);
+        }, 5000);
+        }
+
+        setInterval(createHeart, 800);
+    </script>
+</body>
+</html>
